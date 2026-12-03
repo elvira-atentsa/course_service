@@ -19,6 +19,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
     kafka_dlt_topic: str = "grading.events.dlt"
-
+	eureka_enabled: bool = False
+    eureka_server_url: str = "https://campus-eureka-server.onrender.com/eureka"
+    eureka_app_name: str = "COURSE-SERVICE"
+    eureka_instance_host: str = "course-service-kr4e.onrender.com"
+    eureka_instance_port: int = 443
+    eureka_secure_port: bool = True
 
 settings = Settings()

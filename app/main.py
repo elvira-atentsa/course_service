@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-
+from app.integrations.eureka_client import start_eureka_client
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -17,9 +17,15 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     runner = thread = None
+    eureka_stop = eureka_task = None
     if settings.kafka_enabled:
         runner, thread = start_kafka_consumer()
+    if settings.eureka_enabled:
+        eureka_stop, eureka_task = await start_eureka_client()
     yield
+    if eureka_stop is not None and eureka_task is not None:
+        eureka_stop.set()
+        await eureka_task
     if runner is not None:
         runner.stop()
         thread.join(timeout=10)
